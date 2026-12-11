@@ -1,0 +1,42 @@
+{
+  "name": "@rife/lattice",
+  "version": "0.1.0",
+  "description": "A layered constraint lattice for 3D asset specifications, generation briefs and pipeline plans.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "lattice": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "lattice": "node dist/cli.js",
+    "demo": "npm run build && node dist/cli.js resolve --class character --category humanoid --style stylized --platform mobile --quality game --preset preset.character.stylized_npc"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "3d",
+    "assets",
+    "lattice",
+    "constraints",
+    "game-development",
+    "generation"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}

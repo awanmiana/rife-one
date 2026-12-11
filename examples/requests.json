@@ -1,0 +1,66 @@
+[
+  {
+    "class": "character",
+    "category": "humanoid",
+    "style": "stylized",
+    "platform": "mobile",
+    "quality": "game",
+    "preset": "preset.character.stylized_npc"
+  },
+  {
+    "class": "character",
+    "category": "humanoid",
+    "style": "realistic",
+    "platform": "pc",
+    "quality": "hero",
+    "preset": "preset.character.hero_realistic"
+  },
+  {
+    "class": "prop",
+    "category": "weapon",
+    "platform": "pc",
+    "quality": "hero",
+    "preset": "preset.prop.scifi_weapon"
+  },
+  {
+    "class": "environment",
+    "category": "modular_kit",
+    "platform": "console",
+    "quality": "game"
+  },
+  {
+    "class": "architecture",
+    "category": "modular_kit",
+    "platform": "console",
+    "quality": "game",
+    "preset": "preset.architecture.modular_dungeon"
+  },
+  {
+    "class": "creature",
+    "category": "quadruped",
+    "style": "semi-real",
+    "platform": "pc",
+    "quality": "game"
+  },
+  {
+    "class": "vehicle",
+    "category": "ground",
+    "platform": "pc",
+    "quality": "game",
+    "preset": "preset.vehicle.arcade_car"
+  },
+  {
+    "class": "vegetation",
+    "category": "tree",
+    "style": "stylized",
+    "platform": "web",
+    "quality": "game",
+    "preset": "preset.vegetation.stylized_tree"
+  },
+  {
+    "class": "vfx",
+    "category": "particle",
+    "platform": "mobile",
+    "quality": "game"
+  }
+]
