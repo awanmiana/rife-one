@@ -42,6 +42,15 @@ node dist/cli.js vary \
   --style realistic --platform pc --quality hero \
   --seed crowd-01 --variants 5
 
+# Generate an open-world plan and a low-poly blockout
+node dist/cli.js world \
+  --seed realm-01 --regions 2 --settlements 2 \
+  --style hybrid --obj out/realm.obj
+
+# Deconstruct an English request into semantic roles
+node dist/cli.js parse \
+  "Build a fluffy realistic wolf creature in the snowy forest at night for a mobile RPG"
+
 # Machine-readable output
 node dist/cli.js resolve --class prop --category weapon --platform pc --quality hero --json
 ```
@@ -260,6 +269,52 @@ The generators are kind-specific:
 It outputs parameters, not pixels or polygons. A renderer, shader graph, grooming
 system or face-rig solver consumes those parameters.
 
+## Language and intent frames
+
+The lattice is not trained on English. A deterministic shallow parser can deconstruct an English request into a semantic frame:
+
+```ts
+import { parseText, renderFrame, frameToLatticeHint } from "@rife/lattice";
+
+const [frame] = parseText(
+  "Build a fluffy realistic wolf creature in the snowy forest at night",
+);
+
+frame.subject;  // optional
+frame.object;   // "a fluffy realistic wolf creature"
+frame.roles;    // where, when, what, ...
+renderFrame(frame);
+frameToLatticeHint(frame);
+```
+
+It extracts speech act, intent, predicate, subject, object, `who`, `what`, `when`, `where`, `why`, `how`, `which`, `howMany`, entities, attributes, confidence and unknown residue. It reconstructs a canonical sentence and can suggest a lattice request.
+
+It is rule-based, explainable and deterministic. It is not a general language model and does not claim to understand arbitrary English.
+
+## Open-world compiler
+
+`generateWorld(options)` builds a seeded world plan above the asset lattice:
+
+- regions with biomes, factions, danger, magic and palettes
+- settlements: hamlets, villages, market towns, castle towns, harbors, monasteries, frontier camps
+- buildings: huts, longhouses, shops, taverns, smithies, temples, keeps, gates, towers, wells, docks
+- NPC roles, homes, workplaces and daily schedules
+- livestock, wildlife, predators, birds, fish and fantasy fauna
+- local quest hooks, encounters and landmark descriptions
+- streaming cells with triangle, texture, draw-call and bone budgets
+- OBJ/MTL blockout export for a level designer or DCC tool
+
+Every generated building, NPC, creature and prop carries a lattice request, so the world can be resolved, varied and textured by the layers below it.
+
+```ts
+import { generateWorld, worldToObj, renderWorld } from "@rife/lattice";
+
+const world = generateWorld({ seed: "realm-01", style: "hybrid", regions: 2 });
+console.log(renderWorld(world));
+
+const { obj, mtl } = worldToObj(world, "realm.mtl");
+```
+
 ## Extending it
 
 Add a cell to a data module, or create your own registry:
@@ -316,6 +371,8 @@ Selectors use simple globs (`humanoid*`, `environment.*`). A cell with no select
 - [API reference](docs/API.md)
 - [Texture and grooming plans](docs/TEXTURING.md)
 - [Identity variation](docs/VARIATION.md)
+- [Open-world compiler](docs/WORLD.md)
+- [Language and intent frames](docs/LANGUAGE.md)
 
 ## Layout
 
@@ -325,6 +382,8 @@ src/
   resolve.ts        selection, merge algebra, task DAG, similarity
   texture.ts        texture/grooming plan compiler and QA
   variation/        seeded, kind-specific identity variation
+  world/            open-world compiler, settlement layout and OBJ blockout
+  language/         tokenizer, lexicon and shallow semantic intent parser
   registry.ts       registry and inheritance validation
   render.ts         Markdown brief renderer
   cli.ts            command line interface

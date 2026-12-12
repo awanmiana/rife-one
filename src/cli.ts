@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { mkdirSync, writeFileSync } from "node:fs";
+import { basename, dirname, resolve as resolvePath } from "node:path";
 import {
   ASSET_CLASSES,
   type AssetClass,
@@ -7,12 +9,18 @@ import {
   type LatticeRequest,
   type Layer,
 } from "./types.js";
+import type { WorldStyle } from "./world/types.js";
 import {
   buildTexturePlan,
   createDefaultRegistry,
+  generateWorld,
+  parseText,
+  renderFramesMarkdown,
   renderMarkdown,
   renderTexturePlan,
   renderVariations,
+  renderWorld,
+  worldToObj,
 } from "./index.js";
 
 const BOOLEAN_FLAGS = new Set(["json", "markdown", "strict", "help"]);
@@ -141,6 +149,8 @@ Usage:
   lattice resolve --class <class> [options]
   lattice texture --class <class> [options]
   lattice vary --class <class> [options]
+  lattice world [options]
+  lattice parse "<sentence>"
 
 Resolve options:
   --category <name>       e.g. humanoid, weapon, modular_kit
@@ -163,10 +173,25 @@ Variation options (vary):
   --lock <identity.path>  Prevent a path from varying (repeatable)
   --trait <path>=<value>  Force an identity path to a value (repeatable)
 
+World options (world):
+  --seed <string>         World seed
+  --name <string>         World name
+  --style <wow|got|hybrid>
+  --regions <n>           Number of regions (default 2)
+  --settlements <n>       Settlements per region (default 2)
+  --size-km <n>           World size in kilometres
+  --danger <0..1>         Base danger
+  --magic <0..1>          Base magic level
+  --obj <path>            Also write an OBJ/MTL settlement blockout
+  --json                  Emit the world plan as JSON
+
 Examples:
   lattice resolve --class character --category humanoid --style stylized --platform mobile --quality game --preset preset.character.stylized_npc
   lattice texture --class character --category humanoid --style realistic --platform pc --quality hero --preset preset.character.hero_realistic
   lattice vary --class character --category humanoid --seed crowd-01 --variants 5 --json
+  lattice world --seed realm-01 --regions 2 --settlements 2 --style hybrid
+  lattice world --seed realm-01 --obj out/realm.obj --json
+  lattice parse "Build a fluffy realistic wolf creature in the snowy forest at night for a mobile RPG"
   lattice resolve --class prop --category weapon --platform pc --quality hero --json
   lattice similar --class character --tags npc,stylized
 `;
@@ -178,6 +203,14 @@ function requireClass(raw: string | undefined): AssetClass {
     throw new Error(`Unknown class "${raw}". Expected one of: ${ASSET_CLASSES.join(", ")}.`);
   }
   return raw as AssetClass;
+}
+
+function readWorldStyle(raw: string | undefined): WorldStyle {
+  if (!raw) return "hybrid";
+  if (["wow", "stylized", "warcraft"].includes(raw)) return "wow";
+  if (["got", "grounded", "realistic", "medieval"].includes(raw)) return "got";
+  if (["hybrid", "mix"].includes(raw)) return "hybrid";
+  throw new Error(`Unknown world style "${raw}". Use wow, got or hybrid.`);
 }
 
 function main(argv: readonly string[]): number {
@@ -295,6 +328,49 @@ function main(argv: readonly string[]): number {
       )
         ? 1
         : 0;
+    }
+
+    case "world": {
+      const plan = generateWorld({
+        seed: one(parsed, "seed") ?? "realm",
+        name: one(parsed, "name"),
+        style: readWorldStyle(one(parsed, "style")),
+        regions: readNumber(parsed, "regions", 2),
+        settlementsPerRegion: readNumber(parsed, "settlements", 2),
+        sizeKm: parsed.flags.has("size-km") ? readNumber(parsed, "size-km", 20) : undefined,
+        danger: readNumber(parsed, "danger", 0.4),
+        magic: readNumber(parsed, "magic", 0.5),
+      });
+
+      if (has(parsed, "json")) {
+        process.stdout.write(`${JSON.stringify(plan, null, 2)}\n`);
+      } else {
+        process.stdout.write(`${renderWorld(plan)}\n`);
+      }
+
+      const objFlag = one(parsed, "obj");
+      if (objFlag) {
+        const objPath = resolvePath(objFlag);
+        const mtlPath = objPath.replace(/\.obj$/i, "") + ".mtl";
+        const { obj, mtl } = worldToObj(plan, basename(mtlPath));
+        mkdirSync(dirname(objPath), { recursive: true });
+        writeFileSync(objPath, obj);
+        writeFileSync(mtlPath, mtl);
+        process.stderr.write(`Wrote ${objPath} and ${mtlPath}\n`);
+      }
+      return 0;
+    }
+
+    case "parse": {
+      const text = parsed.positionals.slice(1).join(" ").trim();
+      if (!text) throw new Error('lattice parse needs a sentence, e.g. lattice parse "build a hut in the forest".');
+      const frames = parseText(text);
+      if (has(parsed, "json")) {
+        process.stdout.write(`${JSON.stringify(frames, null, 2)}\n`);
+      } else {
+        process.stdout.write(`${renderFramesMarkdown(frames)}\n`);
+      }
+      return 0;
     }
 
     default:

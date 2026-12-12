@@ -30,6 +30,8 @@ export type {
   VariationOptions,
   VariationReport,
 } from "./variation/types.js";
+export * from "./world/index.js";
+export * from "./language/index.js";
 export * from "./data/index.js";
 
 import { ALL_CELLS } from "./data/index.js";

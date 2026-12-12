@@ -154,6 +154,86 @@ Standalone helpers:
 
 See [VARIATION.md](VARIATION.md).
 
+## Language and intent
+
+```ts
+import { parseText, renderFrame, frameToLatticeHint } from "@rife/lattice";
+
+const frames = parseText("Build a wolf creature in the forest at night");
+const frame = frames[0];
+
+frame.speechAct; // "command"
+frame.intent;    // "create"
+frame.predicate; // "create"
+frame.subject;
+frame.object;
+frame.roles;     // { what, where, when, ... }
+frame.entities;
+frame.attributes;
+frame.confidence;
+frame.residue;
+
+renderFrame(frame);
+frameToLatticeHint(frame);
+```
+
+Useful helpers:
+
+| Function | Purpose |
+| --- | --- |
+| `tokenize(text)` | Words, numbers and punctuation. |
+| `parseSentence(text)` | One `SemanticFrame`. |
+| `parseText(text)` | Multiple frames, split on sentence punctuation. |
+| `renderFrame(frame)` | Canonical sentence reconstruction. |
+| `renderFrameMarkdown(frame)` | Full frame as Markdown. |
+| `renderFramesMarkdown(frames)` | Multiple frames as Markdown. |
+| `frameToLatticeHint(frame)` | Conservative class/category/tags/style/platform hint. |
+
+See [LANGUAGE.md](LANGUAGE.md).
+
+## World compiler
+
+```ts
+import { generateWorld, renderWorld, worldToObj } from "@rife/lattice";
+
+const world = generateWorld({
+  seed: "realm-01",
+  name: "Elderdowns",
+  style: "hybrid",
+  regions: 3,
+  settlementsPerRegion: 2,
+  sizeKm: 24,
+  danger: 0.5,
+  magic: 0.6,
+});
+
+console.log(renderWorld(world));
+const { obj, mtl } = worldToObj(world, "realm.mtl");
+```
+
+`WorldOptions`:
+
+| Field | Meaning |
+| --- | --- |
+| `seed` | Deterministic world seed. |
+| `name` | Optional world name. |
+| `style` | `wow`, `got` or `hybrid`; affects settlement mix and render budget. |
+| `regions` | Region count, clamped to `1..8`. |
+| `settlementsPerRegion` | Settlements per region, clamped to `0..6`. |
+| `sizeKm` | World size in kilometres. |
+| `danger` | Base danger `0..1`. |
+| `magic` | Base magic level `0..1`. |
+
+`WorldPlan` contains `regions`, `streaming`, `summary`, `seed`, `name`, `style`
+and `sizeKm`. Each settlement contains buildings, NPCs, fauna, quests,
+encounters and props. Generated elements carry a `lattice` request and a
+`variationSeed`.
+
+`worldToObj(plan, mtlName?)` returns `{ obj, mtl }` strings. Write them yourself
+or use the CLI `--obj` flag.
+
+See [WORLD.md](WORLD.md).
+
 ## Similarity
 
 ```ts
@@ -179,6 +259,8 @@ lattice similar [--class <class>] [--category <category>] [--tag a,b] [--facet g
 lattice resolve --class <class> [options]
 lattice texture --class <class> [options]
 lattice vary --class <class> [options]
+lattice world [--seed <string>] [--regions <n>] [--settlements <n>] [--style wow|got|hybrid] [--obj <path>]
+lattice parse "<sentence>"
 ```
 
 Shared options include `--category`, `--tag`, `--platform`, `--style`,
