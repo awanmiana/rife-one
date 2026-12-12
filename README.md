@@ -309,6 +309,14 @@ Selectors use simple globs (`humanoid*`, `environment.*`). A cell with no select
 - Automated checks for UVs, texel density, bone counts, material slots and file size.
 - A review UI that shows provenance and lets an artist override one path without losing the parent rule.
 
+## Documentation
+
+- [Documentation index](docs/README.md)
+- [Lattice design notes](docs/LATTICE.md)
+- [API reference](docs/API.md)
+- [Texture and grooming plans](docs/TEXTURING.md)
+- [Identity variation](docs/VARIATION.md)
+
 ## Layout
 
 ```
